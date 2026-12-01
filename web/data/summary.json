@@ -1,0 +1,13 @@
+{
+ "source": "studio/data/sim_v3.parquet (Google 2.5D calibrated heights, v3)",
+ "buildings_footprints_newcairo": 130409,
+ "buildings_with_viable_roof": 113110,
+ "total_kwp_MW": 2403.3212669509735,
+ "total_gwh_yr": 4486.621505768552,
+ "mean_shade_loss_expected_pct": 2.090933084487915,
+ "median_payback_yr_nm": 9.966630921951886,
+ "median_payback_yr_nb": 10.241570501435998,
+ "capex_total_bn_egp": 60.083031673774336,
+ "co2_kt_yr": 1709.4027936978182,
+ "total_npv_bn_egp_nm": 47.12518320031011
+}

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Solaco</title>
+<meta name="description" content="Building-by-building rooftop solar and battery economics for New Cairo.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='9' fill='%23ffb627'/%3E%3C/svg%3E">
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="map" aria-label="3D map of rooftops in New Cairo"></div>
+<div id="loading"><div class="sunmark"></div><p id="loadmsg">Loading 130,409 roofs</p></div>
+
+<aside id="console" class="panel" aria-label="Controls">
+  <button id="sheetHandle" aria-label="Expand or collapse controls"><span></span></button>
+  <header>
+    <h1>Solaco</h1>
+    <p class="sub">Every roof in New Cairo, simulated hour by hour: sun, shade, tariff tiers, battery.</p>
+  </header>
+
+  <section>
+    <div class="seg" id="metricSeg" role="tablist" aria-label="Colour roofs by">
+      <button data-m="kwh" class="on">Yield</button><button data-m="payback">Payback</button><button data-m="score">Score</button><button data-m="shade">Shade</button><button data-m="port">Portfolio</button>
+    </div>
+    <div class="legend"><div id="legbar"></div><div class="legtxt"><span id="legMin"></span><span id="legName"></span><span id="legMax"></span></div></div>
+  </section>
+
+  <section class="kpis" aria-live="polite">
+    <div class="kpi"><b id="kRoofs">-</b><span>roofs in view</span></div>
+    <div class="kpi"><b id="kMwh">-</b><span>MWh a year</span></div>
+    <div class="kpi"><b id="kPay">-</b><span>median payback, years</span></div>
+    <div class="kpi"><b id="kCo2">-</b><span>t CO2 avoided a year</span></div>
+  </section>
+
+  <section class="battery">
+    <label class="switch"><input type="checkbox" id="battToggle"><i></i><span>Add a home battery</span></label>
+    <p id="battNote" class="note"></p>
+  </section>
+
+  <section class="ctrl">
+    <div class="row"><label for="costKwp">Installed cost</label><output id="costOut"></output></div>
+    <input type="range" id="costKwp" min="12000" max="40000" step="1000" value="25000">
+    <div class="row"><label for="tariffUp">Tariff change</label><output id="tarOut"></output></div>
+    <input type="range" id="tariffUp" min="-20" max="40" step="2" value="0">
+    <div class="row" id="battCostRow"><label for="costBatt">Battery cost</label><output id="cbOut"></output></div>
+    <input type="range" id="costBatt" min="2000" max="15000" step="500" value="10000">
+    <div class="seg small" id="schemeSeg"><button data-s="nm" class="on">1:1 netting</button><button data-s="nb">Paid exports</button></div>
+  </section>
+
+  <section class="ctrl">
+    <div class="row"><label for="sunH">Sun and shadows</label><output id="sunOut"></output></div>
+    <input type="range" id="sunH" min="5" max="19" step="0.25" value="15">
+    <div class="row"><label for="sunM">Month</label><output id="monOut"></output></div>
+    <input type="range" id="sunM" min="1" max="12" step="1" value="12">
+  </section>
+
+  <section id="cellsBox">
+    <h2>Best neighbourhoods (1 km)</h2>
+    <ol id="cellList"></ol>
+  </section>
+
+  <footer>
+    <button id="themeBtn" class="ghost">Light map</button>
+    <a href="#" id="aboutBtn">Method and caveats</a>
+  </footer>
+</aside>
+
+<aside id="detail" class="panel hidden" aria-label="Roof details">
+  <button id="closeDetail" class="x" aria-label="Close">×</button>
+  <h2 id="dTitle">Roof</h2>
+  <p class="sub" id="dSub"></p>
+  <div class="big"><b id="dKwh"></b><span>kWh a year from <i id="dKwp"></i> kWp</span></div>
+  <svg id="dChart" viewBox="0 0 300 120" role="img" aria-label="Monthly generation"></svg>
+  <dl id="dList"></dl>
+  <p class="note" id="dNote"></p>
+</aside>
+
+<dialog id="about">
+  <h2>How these numbers are made</h2>
+  <p>Footprints: Microsoft ML Buildings. Heights: OSM/Overture labels where they exist, otherwise a validated blend of GlobalBuildingAtlas and 100 m GHSL heights, so shade is an expected value, not a laser measurement. Sun: PVGIS typical year, pvlib, validated against PVGIS PVcalc within 2.2% (mean 0.8%). Shade: 150 m horizon search per roof. Tariff: EgyptERA April 2026 residential tiers, including the cliffs at 650 and 1,000 kWh a month. Load and costs are assumptions, shown as sliders.</p>
+  <p>Egyptian installed prices and export rules differ by source. Treat paybacks as a range, not a quote.</p>
+  <p>Version note (30 Nov 2026): this map and the Solar Roof Studio use the same run on the new building heights (Google Open Buildings 2.5D, calibrated on labelled buildings): 113,110 viable roofs, 4.49 TWh a year, 10.0-year median payback. Before this change the same model gave 4.18 TWh and 10.1 years on the older height blend. The optimiser's 15 bn EGP selection and the Google/OSM footprint merge (about 136,500 roofs, 4.68 TWh) were computed on the older heights and have not been re-run.</p>
+  <form method="dialog"><button class="ghost">Close</button></form>
+</dialog>
+
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://unpkg.com/deck.gl@9.0.38/dist.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+{
+ "portfolio_budget_3bn_egp": {
+  "milp_buildings": 406,
+  "milp_npv_bn": 5.476401318189413,
+  "milp_mwh": 227225.4857266796,
+  "milp_status": 0,
+  "milp_gap_vs_candidates": 5.5153609874881945e-05,
+  "gap_to_full_LP_bound_pct": 0.005515625015406478,
+  "solve_s": 24.0,
+  "greedy_ratio_npv_bn": 5.475626840410665,
+  "greedy_ratio_buildings": 408,
+  "largest_first_npv_bn": 5.447841405481512,
+  "lift_vs_greedy_pct": 0.014144093476797792,
+  "lift_vs_largest_pct": 0.5242427336295874,
+  "lp_bound_all_bn": 5.476703375950463
+ },
+ "portfolio_budget_15bn_egp": {
+  "milp_buildings": 3897,
+  "milp_npv_bn": 27.318483269518968,
+  "milp_mwh": 1134539.7861121406,
+  "milp_status": 0,
+  "milp_gap_vs_candidates": 2.043175341267436e-05,
+  "gap_to_full_LP_bound_pct": 0.0020446883828295626,
+  "solve_s": 60.0,
+  "greedy_ratio_npv_bn": 27.318971833406575,
+  "greedy_ratio_buildings": 3898,
+  "largest_first_npv_bn": 26.98397997501296,
+  "lift_vs_greedy_pct": -0.0017883685029862484,
+  "lift_vs_largest_pct": 1.2396366096319111,
+  "lp_bound_all_bn": 27.31904184737274
+ },
+ "battery_lp": {
+  "n": 15,
+  "median_solve_s": 0.19194293022155762,
+  "flat_tariff_median_gain_egp_yr": 2312.304391518905,
+  "flat_tariff_median_gain_pct": 86.38561846708586,
+  "lp_battery_value_vs_no_battery_egp_yr_median": 2680.4248262066067,
+  "rule_battery_value_vs_no_battery_egp_yr_median": -869.7329003108063,
+  "median_battery_capex_egp": 150000.0,
+  "hypothetical_TOU_median_gain_egp_yr": 8694.357817746859
+ },
+ "pv_sizing": {
+  "median_opt_fraction_of_roof_capacity": 0.6,
+  "opt_total_npv_bn": 46.094958062022705,
+  "baseline_total_npv_bn": 44.912747859395125,
+  "lift_pct": 2.6322375249197227,
+  "opt_total_kwp_MW": 1933.1659627823371,
+  "baseline_total_kwp_MW": 2315.7577086920755,
+  "share_buildings_where_smaller_is_better": 0.7482185483157988
+ }
+}

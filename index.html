@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solaco: solar, roof by roof</title>
+<meta name="description" content="Every roof in New Cairo simulated hour by hour for solar: sun, shade, Egypt's tiered tariff and payback, with an optimiser that lays out the panels on the real roof.">
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e8860c'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#faf6ef;--bg2:#f2ebdf;--card:#fffdf9;--ink:#1c1a17;--muted:#5d564c;--line:#e3d9c8;--sun:#e8860c;--sun2:#f6b23c;--deep:#20201d;--good:#2f7d4f;--warn:#b4471b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121110;--bg2:#1a1917;--card:#1f1d1b;--ink:#f3eee6;--muted:#b4ab9e;--line:#34302b;--sun:#f29a2a;--sun2:#f7bb52;--deep:#0b0b0a;--good:#5fbf85;--warn:#f08b5b}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,Segoe UI,sans-serif;-webkit-font-smoothing:antialiased}
+img{max-width:100%;height:auto;display:block}a{color:inherit}
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:22px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;text-decoration:none;letter-spacing:-.01em}
+.dot{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3c4,var(--sun2) 45%,var(--sun));box-shadow:0 0 18px color-mix(in srgb,var(--sun) 60%,transparent)}
+nav .links{margin-left:auto;display:flex;gap:20px;font-size:14px;color:var(--muted)}
+nav .links a{text-decoration:none}nav .links a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:999px;font-weight:600;text-decoration:none;font-size:15px;transition:transform .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn.primary{background:var(--sun);color:#1b1206}.btn.ghost{border:1px solid var(--line);background:var(--card)}
+.hero{padding:72px 0 40px}
+.eyebrow{font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--sun)}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(40px,6.4vw,78px);font-weight:700;margin:14px 0 18px;max-width:14ch}
+h1 em{font-style:normal;color:var(--sun)}
+.lede{font-size:clamp(17px,1.6vw,20px);color:var(--muted);max-width:60ch;margin:0 0 28px}
+.ctas{display:flex;flex-wrap:wrap;gap:12px}
+.shot{margin-top:46px;border-radius:18px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 80px -30px rgba(0,0,0,.45)}
+.cap{font-size:13px;color:var(--muted);margin-top:10px}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin:46px 0 10px}
+.stat{background:var(--card);padding:20px 18px}
+.stat b{display:block;font-family:Fraunces,Georgia,serif;font-size:clamp(26px,3vw,36px);line-height:1.1;letter-spacing:-.02em}
+.stat span{font-size:13px;color:var(--muted)}
+section{padding:72px 0}
+section.alt{background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+h2{font-size:clamp(30px,4vw,46px);margin:10px 0 16px;max-width:20ch}
+.sub{color:var(--muted);max-width:64ch;margin:0 0 32px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.card h3{font-size:21px;margin-bottom:8px}.card p{margin:0;color:var(--muted);font-size:15px}
+.tier{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.tier div{display:flex;align-items:center;gap:12px;font-size:14px}
+.tier i{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--sun2),var(--sun))}
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 18px;position:relative}
+.step:before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--sun);color:#1b1206;font-weight:700;font-size:14px;margin-bottom:12px}
+.step h3{font-size:18px;margin-bottom:6px}.step p{margin:0;font-size:14px;color:var(--muted)}
+figure{margin:0}figure img{border-radius:14px;border:1px solid var(--line)}
+figcaption{font-size:13px;color:var(--muted);margin-top:8px}
+.find{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.find .card b{color:var(--sun)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--muted);font-weight:600}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;border:1px solid var(--line)}
+.pill.g{color:var(--good);border-color:color-mix(in srgb,var(--good) 40%,transparent)}.pill.w{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 40%,transparent)}
+.limits li{margin-bottom:10px;color:var(--muted)}.limits b{color:var(--ink)}
+.road{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.road .card .when{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--sun)}
+.cta-band{background:var(--deep);color:#f3eee6;border-radius:22px;padding:48px 40px;display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between}
+.cta-band h2{color:#fff;margin:0}.cta-band p{color:#c9c0b3;margin:8px 0 0}
+footer{padding:40px 0 60px;font-size:13px;color:var(--muted)}
+footer p{margin:4px 0}
+@media (max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}.stats .stat:last-child{grid-column:span 2}.grid2,.find{grid-template-columns:1fr}.grid3,.road{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}nav .links a:not(.keep){display:none}}
+@media (max-width:520px){.steps{grid-template-columns:1fr}.hero{padding-top:44px}section{padding:52px 0}.cta-band{padding:32px 22px}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="brand" href="#top"><span class="dot"></span>Solaco</a>
+  <div class="links">
+    <a href="#how">How it works</a><a href="#studio">Studio</a><a href="#business">Business</a><a href="#limits">Limits</a>
+    <a class="keep" href="web/">Live map</a>
+  </div>
+</div></nav>
+
+<header class="hero" id="top"><div class="wrap">
+  <div class="eyebrow">GreenTech · New Cairo, Egypt</div>
+  <h1>Every roof in New Cairo, <em>priced for solar.</em></h1>
+  <p class="lede">Egypt's electricity tariff climbs in steps and punishes high use, while solar keeps getting cheaper. Solaco simulates 130,409 buildings hour by hour (sun, shade from neighbours, the real tariff tiers) and shows which roofs pay back, how fast, and exactly how to lay out the panels on each one.</p>
+  <div class="ctas">
+    <a class="btn primary" href="web/">Open the live map →</a>
+    <a class="btn ghost" href="#how">How it works</a>
+  </div>
+  <figure class="shot"><img src="docs/img/overview-map.jpg" alt="3D map of New Cairo with every roof extruded and coloured by yearly solar yield" width="1440" height="900"></figure>
+  <p class="cap">The overview map: every simulated roof in New Cairo, coloured by yearly energy. Sliders change installed cost, tariff and battery price, and the numbers update roof by roof.</p>
+
+  <div class="stats">
+    <div class="stat"><b>130,409</b><span>buildings simulated hour by hour</span></div>
+    <div class="stat"><b>113,110</b><span>roofs large enough for 1 kWp or more</span></div>
+    <div class="stat"><b>≈4.5 TWh</b><span>potential a year (model estimate)</span></div>
+    <div class="stat"><b>10 yrs</b><span>median payback · 4.8 for commercial roofs</span></div>
+    <div class="stat"><b>1.7 Mt</b><span>CO₂ a year avoided if all were built</span></div>
+  </div>
+  <p class="cap">All figures are model estimates for New Cairo, not measurements. See the limits below.</p>
+</div></header>
+
+<section class="alt" id="problem"><div class="wrap grid2">
+  <div>
+    <div class="eyebrow">The problem</div>
+    <h2>Solar pays on some roofs and not on others. Nobody knows which.</h2>
+    <p class="sub">A household above 650 kWh a month pays 210 piastres for every kWh, and above 1,000 kWh it pays 258. Installers quote one roof at a time, owners cannot compare, and nobody can say whether a battery helps. The answer depends on the roof's size, the shade from the buildings around it and where the bill sits on the tariff ladder.</p>
+  </div>
+  <div class="card">
+    <h3>The tariff ladder (EgyptERA, April 2026)</h3>
+    <p>Each step up makes every kWh saved by solar worth more.</p>
+    <div class="tier">
+      <div><i style="width:34%"></i>Low tiers: cheap kWh, slow payback</div>
+      <div><i style="width:70%"></i>Above 650 kWh a month: 210 pt per kWh</div>
+      <div><i style="width:88%"></i>Above 1,000 kWh a month: 258 pt per kWh</div>
+    </div>
+  </div>
+</div></section>
+
+<section id="how"><div class="wrap">
+  <div class="eyebrow">How it works</div>
+  <h2>From satellite data to a quote, for every roof.</h2>
+  <p class="sub">Open data in, a ranked list of roofs and a panel layout out. Each step is checked against an independent reference.</p>
+  <div class="steps">
+    <div class="step"><h3>Roofs and heights</h3><p>Microsoft building footprints, heights from Google Open Buildings 2.5D calibrated on 612 labelled buildings (typical error about 3 m).</p></div>
+    <div class="step"><h3>Sun</h3><p>Hourly sun and temperature for a typical year (PVGIS) run through a physics model (pvlib). Checked against PVGIS: 0.8% mean error.</p></div>
+    <div class="step"><h3>Shade</h3><p>For each roof, a horizon built from every building within 150 m, applied to all 8,760 hours of the year.</p></div>
+    <div class="step"><h3>Money</h3><p>Hourly load against hourly output, real monthly bills with the tariff cliffs, net metering or paid exports, battery, NPV and payback.</p></div>
+    <div class="step"><h3>Optimise</h3><p>A mixed-integer optimiser picks the panel layout that maximises the owner's return, and ranks roofs for a fixed budget.</p></div>
+  </div>
+</div></section>
+
+<section class="alt" id="studio"><div class="wrap">
+  <div class="eyebrow">Solar Roof Studio</div>
+  <h2>Open one roof. See its real photo. Get the best layout.</h2>
+  <p class="sub">The Studio isolates a single building in 3D, drapes its real satellite photo on the roof, detects tanks, stair houses and light wells in the photo, and lets the optimiser place panels around them. Anything it gets wrong can be corrected by hand, then re-optimised.</p>
+  <div class="grid2">
+    <figure><img src="docs/img/studio-check-110691.jpg" alt="Satellite photo of a roof beside the same photo with the footprint and detected obstacles outlined"><figcaption>Step 1: the map footprint is aligned to the satellite photo (moved 5.5 m here) and obstacles are outlined from the image.</figcaption></figure>
+    <figure><img src="docs/img/studio-roof-110691.jpg" alt="3D model of the building with the satellite photo on the roof and 42 solar panels placed around obstacles"><figcaption>Step 2: 42 panels, 20.2 kWp, about 37,600 kWh a year, payback 9.5 years. Yellow panels earn most, purple ones are most shaded.</figcaption></figure>
+  </div>
+  <div class="grid2" style="margin-top:28px">
+    <figure><img src="docs/img/studio-picker.jpg" alt="Roof picker with sliders for usable area, shade loss and payback"><figcaption>The picker: filter New Cairo's roofs by usable area, shade and payback, then open one.</figcaption></figure>
+    <figure><img src="docs/img/overview-roof-detail.jpg" alt="Overview map with one roof selected and its monthly yield and payback panel"><figcaption>Any roof on the map: monthly yield, cost, payback, NPV, with and without a battery.</figcaption></figure>
+  </div>
+</div></section>
+
+<section id="findings"><div class="wrap">
+  <div class="eyebrow">What the model shows</div>
+  <h2>The roof's direction barely matters. The bill and the price do.</h2>
+  <div class="find">
+    <div class="card"><h3>Economics are set by three things</h3><p>Sun and shade differ by only a few percent across New Cairo. Payback is decided by the <b>tariff tier</b>, the <b>roof size</b> and the <b>installed cost</b>.</p></div>
+    <div class="card"><h3>Commercial roofs are the strongest case</h3><p>Median payback <b>4.8 years</b> for commercial roofs against about <b>10 years</b> overall; homes range from 7.7 to 12.2 years depending on how much electricity they use.</p></div>
+    <div class="card"><h3>Smarter layouts beat filling the roof</h3><p>On 60 random roofs the optimiser's layout earned a median <b>41.5% more NPV</b> than a standard south-facing fill, because extra panels only earn the low export price.</p></div>
+    <div class="card"><h3>Home batteries do not pay on bills</h3><p>Egypt's residential tariff is flat across the day, so a battery has nothing to shift. The model finds it <b>loses money on every roof</b>; it is sold only as outage backup.</p></div>
+  </div>
+</div></section>
+
+<section class="alt" id="business"><div class="wrap">
+  <div class="eyebrow">Business model</div>
+  <h2>A lead engine for solar installers.</h2>
+  <p class="sub">The hard, expensive part of selling rooftop solar is finding the roofs that pay and sizing them. Solaco does both before anyone climbs a ladder.</p>
+  <table>
+    <tr><th>Customer</th><th>What they get</th><th>How we earn</th></tr>
+    <tr><td><b>Solar installers</b></td><td>Ranked, pre-sized leads with a layout and a payback for each roof</td><td>Fee per qualified lead or subscription (assumed 0.5–1.5% of project cost)</td></tr>
+    <tr><td><b>Commercial and institutional owners</b></td><td>Roof-by-roof business case; option to pay per kWh instead of buying the system</td><td>Structuring power-purchase agreements</td></tr>
+    <tr><td><b>Gated compounds</b></td><td>Every roof in the compound assessed at once, one bulk tender</td><td>Bulk-deal fee</td></tr>
+    <tr><td><b>High-use households</b> (above 650 kWh a month)</td><td>A free, honest answer: does solar pay on my roof, and when?</td><td>Free entry point that feeds installers</td></tr>
+  </table>
+  <p class="cap" style="margin-top:16px"><span class="pill g">Viable</span> commercial roofs, large roofs and high-consumption homes. <span class="pill w">Marginal</span> the average household at today's prices: it works if installed cost stays below about 30,000 EGP per kWp and tariffs keep rising.</p>
+</div></section>
+
+<section id="limits"><div class="wrap grid2">
+  <div>
+    <div class="eyebrow">Honest limits</div>
+    <h2>What is estimated, not measured.</h2>
+    <ul class="limits">
+      <li><b>No roof was measured on site.</b> Energy, load and payback are model estimates.</li>
+      <li><b>Some map footprints are not buildings</b> (open ground, plazas). The headline may be 3–14% too high until they are filtered.</li>
+      <li><b>Installed cost</b> varies 2–3 times between sources; it is the largest uncertainty.</li>
+      <li><b>Household use</b> is assumed (400 kWh a month, typical daily shape); no meter data is public.</li>
+      <li><b>Obstacles</b> come from one satellite photo; their heights are assumed. On 44 checked roofs 63% of outlines were real and 77% of visible objects were found.</li>
+    </ul>
+  </div>
+  <div>
+    <div class="eyebrow">Next steps</div>
+    <h2>Prove it on real roofs.</h2>
+    <div class="road">
+      <div class="card"><div class="when">Now</div><h3>Validate</h3><p>Three installer quotes and a small smart-meter sample to pin down cost and load.</p></div>
+      <div class="card"><div class="when">Next</div><h3>Pilot</h3><p>One compound or business district in New Cairo with a partner installer.</p></div>
+      <div class="card"><div class="when">Then</div><h3>Scale</h3><p>Greater Cairo: 1.22 million footprints are already prepared.</p></div>
+    </div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="cta-band">
+    <div><h2>Try it on New Cairo.</h2><p>The overview map runs in your browser, no install needed.</p></div>
+    <div class="ctas"><a class="btn primary" href="web/">Open the live map →</a><a class="btn ghost" style="color:#f3eee6;border-color:#3d3933;background:transparent" href="#how">How it works</a></div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <p>Solaco: a GIW26 Cross-Faculty Geospatial Innovation Hackathon project (Greater Cairo, Track 2: clean energy).</p>
+  <p>Data: Microsoft GlobalMLBuildingFootprints and OpenStreetMap (ODbL); Google Open Buildings 2.5D (CC BY 4.0); PVGIS, European Commission JRC; EgyptERA tariff; GHS-BUILT-H (JRC). Roof photos: Imagery © Google; Esri World Imagery (Esri, Vantor, Earthstar Geographics). Basemap © OpenStreetMap contributors, © CARTO.</p>
+</div></footer>
+</body>
+</html>
